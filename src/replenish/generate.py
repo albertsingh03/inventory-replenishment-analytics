@@ -4,7 +4,7 @@ from pathlib import Path
 
 SUPPLIERS = [("S1", "Supplier A", 0.96, 14), ("S2", "Supplier B", 0.88, 21),
              ("S3", "Supplier C", 0.72, 35), ("S4", "Supplier D", 0.93, 10)]
-WEEKS = 104
+WEEKS = 156
 
 
 def generate(out_dir, seed=7, n_skus=50):
@@ -27,13 +27,16 @@ def generate(out_dir, seed=7, n_skus=50):
             demand.append((sid, w + 1, d))
         avg = sum(weekly) / WEEKS
         on_hand = max(0, round(avg * rng.choice([0.5, 2, 4, 6, 8, 10, 12, 40])))
-        skus.append((sid, sup[0], cost, lead_days, on_hand))
-        for _ in range(8):  # delivery history
+        pack = rng.choice([1, 6, 12, 24])
+        moq = pack * rng.choice([1, 2, 5, 10])
+        skus.append((sid, sup[0], cost, lead_days, on_hand, pack, moq))
+        for _ in range(12):  # delivery history: actual lead time as well as on-time and fill
             ontime = rng.random() < sup[2]
-            orders.append((sid, sup[0], int(ontime), round(rng.uniform(0.96, 1.0) if ontime else rng.uniform(0.5, 0.95), 2)))
-    _w(out / "skus.csv", ["sku", "supplier", "unit_cost", "lead_time_days", "on_hand"], skus)
+            actual = max(1, round(lead_days + rng.gauss(0, 1))) if ontime else round(lead_days * rng.uniform(1.3, 2.0))
+            orders.append((sid, sup[0], int(ontime), round(rng.uniform(0.96, 1.0) if ontime else rng.uniform(0.5, 0.95), 2), actual))
+    _w(out / "skus.csv", ["sku", "supplier", "unit_cost", "lead_time_days", "on_hand", "pack_size", "moq"], skus)
     _w(out / "weekly_demand.csv", ["sku", "week", "units"], demand)
-    _w(out / "deliveries.csv", ["sku", "supplier", "on_time", "fill_rate"], orders)
+    _w(out / "deliveries.csv", ["sku", "supplier", "on_time", "fill_rate", "actual_lead_days"], orders)
     _w(out / "suppliers.csv", ["supplier", "name"], [(s[0], s[1]) for s in SUPPLIERS])
 
 
