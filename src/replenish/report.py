@@ -30,4 +30,4 @@ table{{border-collapse:collapse;width:100%;margin:8px 0 24px}}td,th{{border-bott
 <table><tr><th>Supplier</th><th>Fill A</th><th>Fill B</th><th>Avg stock value A</th><th>Avg stock value B</th></tr>{simrows}</table>
 <h2>Purchase proposal (budget ${budget:,.0f})</h2>
 <p>{len(ordered)} orders, ${spent:,.0f} spent. {len(deferred)} deferred, most urgent first within budget. Quantities respect pack size and MOQ.</p>
-<p>Limits: assumes independent weekly demand and fixed lead times; single-echelon, no demand correlation between SKUs.</p>"""
+<p>Limits: assumes independent weekly demand and that past supplier lead-time patterns repeat; single stocking point, no demand correlation between SKUs.</p>"""
